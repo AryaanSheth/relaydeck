@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "relaydeck-xcode": {
+      "type": "stdio",
+      "command": "xcodebuildmcp",
+      "args": [
+        "mcp"
+      ],
+      "protocol": "legacy",
+      "lifecycle": "lazy",
+      "exposure": "search",
+      "idleTimeoutMin": 5,
+      "description": "Xcode and simulator discovery, build/test/run and simulator UI tools.",
+      "env": {
+        "DO_NOT_TRACK": "1",
+        "XCODEBUILDMCP_SENTRY_DISABLED": "true"
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "relaydeck",
+  "version": "0.1.0",
+  "description": "A terminal workspace for coding agents, live handoffs and per-project memory.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "demo": "node scripts/demo.mjs",
+    "setup": "npm ci --ignore-scripts --no-audit --no-fund && node node_modules/omo-ai/bin/senpi-patch.mjs && node src/ai.mjs doctor",
+    "tools": "npm ci --ignore-scripts --no-audit --no-fund --prefix extras/tools",
+    "skills": "python3 scripts/skills.py",
+    "test": "node --test test/*.test.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "omo-ai": "5.1.164",
+    "supermemory": "5.1.4"
+  }
+}

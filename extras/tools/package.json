@@ -1,0 +1,22 @@
+{
+  "name": "relaydeck-tools",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "@ast-grep/cli": "0.51.4",
+    "@playwright/mcp": "0.0.88",
+    "chrome-devtools-mcp": "1.17.0",
+    "docx": "9.18.0",
+    "pptxgenjs": "4.0.1",
+    "xcodebuildmcp": "2.7.0"
+  },
+  "overrides": {
+    "pptxgenjs": {
+      "image-size": "2.0.3"
+    },
+    "xcodebuildmcp": {
+      "glob": "14.0.6",
+      "minimatch": "11.0.19"
+    }
+  }
+}

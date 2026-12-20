@@ -1,0 +1,9 @@
+if [ -f "$PWD/src/ai.mjs" ] && [ -x "$PWD/bin/relaydeck" ]; then
+  case ":$PATH:" in
+    *":$PWD/bin:"*) ;;
+    *) export PATH="$PWD/bin:$PATH" ;;
+  esac
+else
+  printf '%s\n' 'Run source ./activate from the Relaydeck checkout.' >&2
+  return 1
+fi

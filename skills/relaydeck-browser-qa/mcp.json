@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "relaydeck-playwright": {
+      "type": "stdio",
+      "command": "playwright-mcp",
+      "args": [
+        "--browser",
+        "chrome",
+        "--headless",
+        "--isolated"
+      ],
+      "protocol": "legacy",
+      "lifecycle": "lazy",
+      "exposure": "search",
+      "idleTimeoutMin": 5,
+      "description": "Isolated Chrome for functional browser testing, accessibility snapshots and screenshots."
+    }
+  }
+}
