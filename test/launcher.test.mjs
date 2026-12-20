@@ -83,7 +83,9 @@ test('a clean launch creates one isolated project per Git root and preserves pri
   assert.match(fs.readFileSync(path.join(projects,note),'utf8'),/Saved note/);
   assert.equal(fs.existsSync(path.join(repo,'.relaydeck')),false);
   assert.equal(cmd(['--session']).status,1);
-  assert.equal(cmd(['memory','lint']).status,0);
+  const lint=cmd(['memory','lint']);
+  assert.equal(lint.status,0);
+  assert.match(lint.stdout,/0 errors; 0 warnings/);
   assert.equal(cmd(['memory','index']).status,0);
 });
 

@@ -1,3 +1,10 @@
+---
+type: dashboard
+sensitivity: internal
+memory: local
+status: active
+---
+
 # Relaydeck
 
 Use [[_System/Workflow]] for the daily loop and [[_System/Agent Contract]] for the memory rules.
