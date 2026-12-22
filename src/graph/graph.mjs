@@ -170,9 +170,13 @@ function activityLine(r,width){
   const snapshot=r.control;
   const plan=r.lead?.plan;
   const parts=[];
+  const issue=r.lead?.problem;
+  if(issue?.kind==='auth')parts.push('Sign-in failed · check ai auth status');
+  if(issue?.kind==='silent')parts.push('Provider silent ×'+issue.count+' · check sleep or connection');
+  const state=snapshot?.status||r.lead?.phase;
+  if(state&&!issue)parts.push('Lead '+state);
   if(plan?.total)parts.push([plan.name,plan.done+'/'+plan.total+' tasks done'].filter(Boolean).join('  ·  '));
   if(snapshot){
-    parts.push('Lead '+snapshot.status);
     if(snapshot.effort)parts.push(snapshot.effort+' effort');
     if(snapshot.context!==null)parts.push(snapshot.context+'% context');
     if(snapshot.queue)parts.push(snapshot.queue+' queued');
@@ -184,7 +188,7 @@ export function dashboard(views,{width=119,height=Infinity,color=false,checked='
   const total=views.reduce((s,r)=>s+r.nodes.filter(n=>n.state==='running'&&!n.ownerMissing).length,0);
   const pids=new Set(views.flatMap(r=>[r.lead?.pid,...(r.lead?.pids||[]),...r.nodes.flatMap(n=>n.pids||[])]).filter(Boolean));
   const label=manual?'HISTORY   r to follow':'LIVE';
-  const summary=[label,total+' running',offline?'Inbox read-only':'',pids.size?pids.size+' tracked PID'+(pids.size===1?'':'s'):'',checked?timestamp(checked):''].filter(Boolean).join('  ·  ');
+  const summary=[label,total+' worker'+(total===1?'':'s')+' running',offline?'Inbox read-only':'',pids.size?pids.size+' tracked PID'+(pids.size===1?'':'s'):'',checked?timestamp(checked):''].filter(Boolean).join('  ·  ');
   const title=crop('RELAYDECK   '+summary,width);
   const panels=views.map(run=>({run,c:layout(run,width),info:activityLine(run,width)}));
   const panelHeight=p=>p.c.height+2+Number(!!p.info);
@@ -216,7 +220,7 @@ export function dashboard(views,{width=119,height=Infinity,color=false,checked='
     if(pos>=top&&pos<top+visible)lines.push(paint(sectionTitle(run,width),'text',color));
     pos++;
     if(info){
-      if(pos>=top&&pos<top+visible)lines.push(paint(info,'muted',color));
+      if(pos>=top&&pos<top+visible)lines.push(paint(info,run.lead?.problem?'amber':'muted',color));
       pos++;
     }
     const start=Math.max(0,top-pos),end=Math.min(c.height,top+visible-pos);

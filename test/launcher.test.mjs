@@ -28,7 +28,7 @@ console.log(JSON.stringify({args:process.argv.slice(2),cwd:process.cwd(),home:pr
 
 test('demo, help and idle graph run without runtime, login or state writes',t=>{
   const {home,cmd}=fixture(t);
-  for(const [args,pattern] of [[['demo'],/DEMO.*2 running/],[['help'],/ai graph/],[['graph','--once'],/Waiting for agent/]]){
+  for(const [args,pattern] of [[['demo'],/DEMO.*2 workers running/],[['help'],/ai graph/],[['graph','--once'],/Waiting for agent/]]){
     const result=cmd(args);
     assert.equal(result.status,0,result.stderr);
     assert.match(result.stdout,pattern);
@@ -59,6 +59,10 @@ test('a clean launch creates one isolated project per Git root and preserves pri
     return JSON.parse(result.stdout);
   };
   const launch=call(['add search']);
+  assert.equal(launch.args.includes('--extension'),process.platform==='darwin');
+  if(process.platform==='darwin')assert.equal(path.basename(launch.args[launch.args.indexOf('--extension')+1]),'awake.mjs');
+  const disabled=call([],{env:{...env,RELAYDECK_AWAKE:'off'}});
+  assert.ok(!disabled.args.includes('--extension'));
   assert.equal(fs.realpathSync(launch.cwd),fs.realpathSync(repo));
   assert.equal(launch.home,path.join(home,'runtime'));
   assert.equal(launch.existing,undefined);

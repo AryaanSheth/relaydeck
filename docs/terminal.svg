@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1092 459" width="1092" height="459">
 <rect width="100%" height="100%" fill="#10151d" rx="12"/>
 <g xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="15">
-<text x="24" y="34" fill="rgb(108,214,231)" textLength="270" lengthAdjust="spacingAndGlyphs">RELAYDECK   DEMO  ·  2 running</text>
+<text x="24" y="34" fill="rgb(108,214,231)" textLength="342" lengthAdjust="spacingAndGlyphs">RELAYDECK   DEMO  ·  2 workers running</text>
 <text x="24" y="55" fill="rgb(105,115,133)" textLength="1044" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</text>
 <text x="24" y="76" fill="rgb(215,222,233)" textLength="495" lengthAdjust="spacingAndGlyphs">papertrail  /  Agent flow  demo    2 running  ·  5 done</text>
 <text x="24" y="97" fill="rgb(143,156,174)" textLength="324" lengthAdjust="spacingAndGlyphs">Search and export  ·  5/7 tasks done</text>
@@ -11,7 +11,7 @@
 <text x="564" y="118" fill="rgb(143,156,174)" textLength="36" lengthAdjust="spacingAndGlyphs">Role</text>
 <text x="672" y="118" fill="rgb(143,156,174)" textLength="153" lengthAdjust="spacingAndGlyphs">Last tool / usage</text>
 <text x="897" y="118" fill="rgb(143,156,174)" textLength="54" lengthAdjust="spacingAndGlyphs">Return</text>
-<text x="222" y="160" fill="rgb(143,156,174)" textLength="288" lengthAdjust="spacingAndGlyphs">▾ 10:11:40  ·  Init  ·  2/2 done</text>
+<text x="222" y="160" fill="rgb(143,156,174)" textLength="288" lengthAdjust="spacingAndGlyphs">▾ 17:33:33  ·  Init  ·  2/2 done</text>
 <text x="510" y="160" fill="rgb(105,115,133)" textLength="351" lengthAdjust="spacingAndGlyphs"> ──────────────────────────────────────</text>
 <text x="24" y="181" fill="rgb(105,115,133)" textLength="180" lengthAdjust="spacingAndGlyphs">                   ┌</text>
 <text x="204" y="181" fill="rgb(109,211,144)" textLength="18" lengthAdjust="spacingAndGlyphs">─▶</text>
@@ -35,7 +35,7 @@
 <text x="1059" y="202" fill="rgb(109,211,144)" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
 <text x="24" y="223" fill="rgb(108,214,231)" textLength="162" lengthAdjust="spacingAndGlyphs">╭────────────────╮</text>
 <text x="195" y="223" fill="rgb(143,156,174)" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="222" y="223" fill="rgb(143,156,174)" textLength="297" lengthAdjust="spacingAndGlyphs">▾ 10:13:30  ·  Build  ·  3/3 done</text>
+<text x="222" y="223" fill="rgb(143,156,174)" textLength="297" lengthAdjust="spacingAndGlyphs">▾ 17:35:23  ·  Build  ·  3/3 done</text>
 <text x="519" y="223" fill="rgb(105,115,133)" textLength="342" lengthAdjust="spacingAndGlyphs"> ─────────────────────────────────────</text>
 <text x="870" y="223" fill="rgb(109,211,144)" textLength="36" lengthAdjust="spacingAndGlyphs">├─▶┤</text>
 <text x="915" y="223" fill="rgb(109,211,144)" textLength="90" lengthAdjust="spacingAndGlyphs">4 received</text>
@@ -70,7 +70,7 @@
 <text x="672" y="286" fill="rgb(143,156,174)" textLength="81" lengthAdjust="spacingAndGlyphs">17.1K tok</text>
 <text x="879" y="286" fill="rgb(109,211,144)" textLength="126" lengthAdjust="spacingAndGlyphs">→ build-export</text>
 <text x="195" y="307" fill="rgb(143,156,174)" textLength="9" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="222" y="307" fill="rgb(108,214,231)" textLength="477" lengthAdjust="spacingAndGlyphs">▾ 10:19:04  ·  Verification  ·  0/2 done  ·  2 active</text>
+<text x="222" y="307" fill="rgb(108,214,231)" textLength="477" lengthAdjust="spacingAndGlyphs">▾ 17:40:57  ·  Verification  ·  0/2 done  ·  2 active</text>
 <text x="699" y="307" fill="rgb(105,115,133)" textLength="162" lengthAdjust="spacingAndGlyphs"> ─────────────────</text>
 <text x="24" y="328" fill="rgb(105,115,133)" textLength="180" lengthAdjust="spacingAndGlyphs">                   ├</text>
 <text x="204" y="328" fill="rgb(108,214,231)" textLength="18" lengthAdjust="spacingAndGlyphs">─▶</text>
@@ -87,6 +87,6 @@
 <text x="564" y="349" fill="rgb(143,156,174)" textLength="54" lengthAdjust="spacingAndGlyphs">review</text>
 <text x="672" y="349" fill="rgb(143,156,174)" textLength="99" lengthAdjust="spacingAndGlyphs">read 3s ago</text>
 <text x="24" y="391" fill="rgb(105,115,133)" textLength="1044" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</text>
-<text x="24" y="412" fill="rgb(143,156,174)" textLength="72" lengthAdjust="spacingAndGlyphs">10:13:58</text>
+<text x="24" y="412" fill="rgb(143,156,174)" textLength="72" lengthAdjust="spacingAndGlyphs">17:35:51</text>
 <text x="114" y="412" fill="rgb(215,222,233)" textLength="324" lengthAdjust="spacingAndGlyphs">build-export ──message──→ csv-format</text>
 </g></svg>

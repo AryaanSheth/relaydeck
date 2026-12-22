@@ -38,6 +38,12 @@ cd /path/to/relaydeck
 
 Already using a command named `ai`? Run `./bin/relaydeck` from the checkout or use its absolute path from any project. See [shell setup and optional tools](docs/setup.md) for permanent activation.
 
+## Keep a long session running
+
+The graph counts workers separately from the lead. **0 workers running** can still mean the lead is editing code. Look at its status, checklist and last action. If the connection goes silent or a login expires, the panel can show a warning without printing the raw error.
+
+On macOS, Relaydeck prevents idle sleep during active work on AC power. For the same protection on battery above 30%, launch with `RELAYDECK_AWAKE=balanced ai`. [Power settings and sign-in recovery](docs/setup.md#long-sessions) cover the other options.
+
 ## Give it an outcome
 
 > Add CSV export to the search results. Have one worker inspect the API contract and another check the UI. Implement the smallest compatible change, test empty results and quoted values, then leave a handoff with the commands you ran.
@@ -50,6 +56,8 @@ The lead chooses how to split the work. A quick question may need no workers. A 
 | `ai -c` or `ai -r` | Continue the last session or select one |
 | `ai graph` | Watch live work, decisions and handoffs |
 | `ai graph --once` | Print a snapshot |
+| `ai auth status` | Check the local ChatGPT login without making a model call |
+| `ai auth repair` | Use a matching saved login when the default has expired |
 | `ai memory search "term"` | Find an earlier decision locally |
 | `ai doctor` | Show the profile, vault, skills and tool availability |
 
@@ -65,7 +73,7 @@ The memory commands do not automatically publish your vault. Your agent still ha
 
 ## Development
 
-Run `npm test` for the local test suite and `npm run check` to scan the Git index for private paths, credential patterns and dependency sources. Neither needs an account. Run `npm run tools` and `node scripts/check-tools.mjs` to test the optional MCP connections.
+After `npm run setup`, run `npm test` for the local test suite and `npm run check` to scan the Git index for private paths, credential patterns and dependency sources. Neither needs an account. Run `npm run tools` and `node scripts/check-tools.mjs` to test the optional MCP connections.
 
 ## Runtime and license
 

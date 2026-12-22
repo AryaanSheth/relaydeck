@@ -19,12 +19,37 @@ Export the same settings in both terminal splits. Use absolute paths outside the
 | `RELAYDECK_HOME` | `~/.relaydeck` | Base directory for sessions, skills and data |
 | `RELAYDECK_VAULT` | `$RELAYDECK_HOME/vault` | Dedicated Markdown vault |
 | `RELAYDECK_MODEL` | Runtime selection | Optional explicit `provider/model` available to your account |
+| `RELAYDECK_AWAKE` | `ac` | macOS idle sleep protection during work. Choose `ac`, `balanced` or `off` |
 | `RELAYDECK_RECALL` | Off | Set to `1` to ask the lead to use local semantic recall in briefs |
 | `RELAYDECK_MEMORY_DIR` | `$RELAYDECK_HOME/supermemory` | Local server data and generated key |
 | `RELAYDECK_SERVER` | `supermemory-server` on PATH | Path to an installed local server binary |
 | `RELAYDECK_LOCAL_MODEL` | `qwen3.5:4b` | Ollama model for local memory extraction |
 
 The launcher passes through the current shell environment. Check provider settings and credentials before starting an agent. `ai --native` passes arguments directly to the underlying runtime and skips the project prompt and memory initialization.
+
+## Long sessions
+
+### Update an existing checkout
+
+From the Relaydeck checkout, run `git pull --ff-only` and `npm run setup`. Reopen the graph to load the new display. The power setting takes effect on your next normal launch or resume. Leave any active session alone until it finishes its current work.
+
+### When a request goes silent
+
+Check the connection and whether the computer slept. On macOS, `pmset -g batt` reports the power source and `pmset -g assertions` shows active sleep protection. A connected adapter that still reports discharging counts as battery power.
+
+- `ai` prevents idle sleep on AC power during active work on macOS.
+- `RELAYDECK_AWAKE=balanced ai` also covers battery power above 30%. This can drain the battery.
+- `RELAYDECK_AWAKE=off ai` leaves sleep behavior unchanged.
+
+The display can turn off. Closing the lid can suspend the laptop. Relaydeck renews short `caffeinate` assertions while the agent works. It releases them on settlement or shutdown, when power drops outside the selected policy, or after 15 minutes without a turn or tool event. It leaves system settings alone. Linux and `--native` launches use normal system behavior.
+
+### When ChatGPT auto-compaction fails with invalid_grant
+
+1. Keep the session open. In another shell with the same Relaydeck profile, run `ai auth status`. This checks stored expiry times locally. It cannot verify the provider will accept a login.
+2. If the check offers `ai auth repair`, run it there. This explicit command updates the default only when it expired at least an hour ago and a saved login with the same email, subject, issuer, route and scopes has over five minutes left. It preserves the saved accounts and refuses pinned or custom-ordered pools.
+3. In the original session, run `/compact` when idle. If no match exists or authorization still fails, use `/login chatgpt-subscription` there and retry `/compact`.
+
+The repair uses the runtime's credential lock. It never runs automatically. Keep your login file private and exclude it from issue reports.
 
 ## Project memory
 

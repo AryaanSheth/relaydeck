@@ -89,7 +89,7 @@ function instructions(id){
   ].join('\n');
 }
 
-function main(){
+async function main(){
   const [command,...args]=input;
   if(['-h','--help','help'].includes(command)){
     console.log(`Relaydeck
@@ -97,6 +97,8 @@ function main(){
   ai -c | ai -r          Continue or pick a session
   ai --session ID        Resume a specific session
   ai graph [--once]      Watch live agent flow
+  ai auth status         Inspect the saved ChatGPT login locally
+  ai auth repair         Replace an expired default with a matching login
   ai demo                Preview an example with no model calls
   ai memory help         Search, brief, record and resume
   ai server              Start an installed local Supermemory server
@@ -112,6 +114,11 @@ function main(){
   if(command==='memory')return script('src/memory.mjs',...args);
   if(command==='server')return script('src/server.mjs');
   if(!fs.existsSync(engine))throw new Error('Run npm run setup from the Relaydeck checkout first.');
+  if(command==='auth'){
+    if(args.length>1)throw new Error('Usage: ai auth status | ai auth repair');
+    const {auth}=await import('./auth.mjs');
+    return auth(profile,args[0]??'status');
+  }
   if(command==='--session'&&(args.length!==1||!args[0]||args[0].startsWith('-')))throw new Error('Usage: ai --session ID');
   const resume=['-c','-r','--continue','--resume','--session'].includes(command);
   if(resume&&command!=='--session'&&args.length)throw new Error('Use ai --session ID to select an exact session.');
@@ -124,6 +131,9 @@ function main(){
   prepareProfile();
   run(process.execPath,[path.join(root,'src/memory.mjs'),'project','init','--project',id,'--title',name],cwd,true);
   const launch=['--omo-home',profile,'--append-system-prompt',instructions(id),'--no-model-fallback'];
+  if(process.platform==='darwin'&&process.env.RELAYDECK_AWAKE!=='off'){
+    launch.push('--extension',path.join(root,'src/awake.mjs'));
+  }
   if(process.env.RELAYDECK_MODEL) launch.push('--model',process.env.RELAYDECK_MODEL,'--no-recommended-models');
   for(const folder of skills())launch.push('--skill',folder);
   if(resume)launch.push(...input);
@@ -134,4 +144,4 @@ function main(){
   run(engine,launch,cwd);
 }
 
-try{main();}catch(e){console.error('Relaydeck: '+e.message);process.exitCode=1;}
+try{await main();}catch(e){console.error('Relaydeck: '+e.message);process.exitCode=1;}

@@ -17,8 +17,8 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: npm run check
-      - run: npm test
       - run: npm run demo
       - run: npm run setup
+      - run: npm test
       - run: ./bin/ai --version
       - run: ./bin/ai graph --once

@@ -12,6 +12,32 @@ const questions=[{id:'platform',header:'Platform',question:'Which platform?',opt
 const item={...questionRecord('call1',{questions}),sessionId:'abc',file:'demo',project:'sample'};
 const answers={platform:{selected:['macOS']}};
 const stamp=x=>JSON.stringify({...x,timestamp:'2026-12-20T05:03:00Z'});
+test('lead activity remains visible when no workers are running',()=>{
+  const state=stamp({type:'custom',customType:'session-lifecycle',data:{state:'running'}});
+  const phase=sessionEvents(state).phase.label;
+  const view={kind:'tasks',project:'demo',sessionId:'test',state:'open',nodes:[],lead:{open:true,phase}};
+  const output=dashboard([view]).lines.join('\n');
+  assert.match(output,/0 workers running/);
+  assert.match(output,/Lead working/);
+  assert.equal(sessionEvents(state.replace('running','waiting_human')).phase.label,'waiting for you');
+  assert.equal(sessionEvents(state+'\n'+stamp({type:'message',message:{role:'assistant',stopReason:'stop'}})).phase,undefined);
+});
+test('lead transport and login warnings clear on recovery and never show the raw error',()=>{
+  const error=errorMessage=>stamp({type:'message',message:{role:'assistant',stopReason:'error',errorMessage}});
+  const failure=error('Provider transport went silent and timed out after 60000ms PRIVATE_DETAIL');
+  const s=sessionEvents([failure,failure].join('\n'));
+  assert.equal(s.problem,'silent');
+  assert.equal(s.consecutive,2);
+  assert.doesNotMatch(JSON.stringify(s),/PRIVATE_DETAIL/);
+  const auth=error('OAuth refresh requires reauthorization (invalid_grant)');
+  assert.equal(sessionEvents(auth).problem,'auth');
+  const recovery=stamp({type:'message',message:{role:'assistant',stopReason:'toolUse'}});
+  assert.equal(sessionEvents([failure,auth,recovery].join('\n')).problem,'');
+  const view={kind:'tasks',project:'demo',sessionId:'test',state:'open',nodes:[],lead:{open:true,problem:{kind:'silent',count:2}}};
+  assert.match(dashboard([view]).lines.join('\n'),/Provider silent ×2/);
+  view.lead.problem.kind='auth';
+  assert.match(dashboard([view]).lines.join('\n'),/ai auth status/);
+});
 const open=[
   {type:'message',message:{role:'assistant',content:[{type:'toolCall',id:'call1',name:'request_user_input',arguments:{questions}}]}},
   {type:'custom',customType:'ask-user:question',data:{requestId:'call1'}},

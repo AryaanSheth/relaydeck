@@ -116,7 +116,7 @@ test('overview combines active sessions across folders and leaves closed runs in
   const views=liveViews([history,a,b],'site-abcdef1234');
   assert.deepEqual(views,[b,a]);
   const body=dashboard(views,{width:125}).lines.join('\n');
-  assert.match(body,/2 running/);
+  assert.match(body,/2 workers running/);
   assert.match(body,/native  \/  Agent flow/);
   assert.match(body,/site  \/  Agent flow/);
   assert.doesNotMatch(body,/old  \//);

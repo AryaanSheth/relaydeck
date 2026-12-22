@@ -71,15 +71,21 @@ export function registry(root,scope=''){
   return {sessions,processes,files};
 }
 
+const leadStates=new Map([['running','working'],['waiting_children','waiting on agents'],['waiting_background','waiting on a process'],['waiting_human','waiting for you'],['idle','idle']]);
+
 export function sessionEvents(text){
   const events=[],calls=new Map(),opened=new Map();
-  let plan;
-  let model='',latest='',at='';
+  let plan,phase;
+  let model='',latest='',at='',problem='',consecutive=0;
   for(const line of text.split('\n')){
-    if(!line.includes('ask-user:')&&!line.includes('senpi.todo-state')&&!line.includes('"toolResult"')&&!line.includes('"omo-senpi:wake"')&&!line.includes('"model_change"')&&!line.includes('"assistant"'))continue;
+    if(!line.includes('session-lifecycle')&&!line.includes('ask-user:')&&!line.includes('senpi.todo-state')&&!line.includes('"toolResult"')&&!line.includes('"omo-senpi:wake"')&&!line.includes('"model_change"')&&!line.includes('"assistant"'))continue;
     let x;
     try { x=JSON.parse(line); } catch { continue; }
     if(!x||!timestamp(x.timestamp))continue;
+    if(x.customType==='session-lifecycle'){
+      const label=x.data?.runPaused?'paused':leadStates.get(x.data?.state);
+      phase=label?{label,at:x.timestamp}:undefined;
+    }
     trackQuestion(x,calls,opened);
     if(x.customType==='senpi.todo-state'&&Array.isArray(x.data?.phases)){
       const phases=x.data.phases.filter(p=>Array.isArray(p?.tasks));
@@ -90,9 +96,14 @@ export function sessionEvents(text){
     if(x.type==='model_change')model=tool(x.modelId)||model;
     const m=x.message;
     if(m?.role==='assistant'){
+      if(['aborted','stop','error'].includes(m.stopReason))phase=undefined;
       model=tool(m.model)||model;
       const call=Array.isArray(m.content)?m.content.findLast(c=>c?.type==='toolCall'):null;
-      latest=tool(call?.name)||'reply';
+      const error=m.stopReason==='error'?String(m.errorMessage||''):'';
+      const kind=/invalid_grant|OAuth refresh requires reauthorization/i.test(error)?'auth':/transport went silent|sent no bytes at all/i.test(error)?'silent':'';
+      consecutive=kind?(problem===kind?consecutive+1:1):0;
+      problem=kind;
+      latest=error?'provider error':tool(call?.name)||'reply';
       at=x.timestamp;
     }
     if(m?.role==='toolResult'){
@@ -117,7 +128,7 @@ export function sessionEvents(text){
       }
     }
   }
-  return {events:events.slice(-512),model,latest,at,plan,requests:[...opened.values()]};
+  return {events:events.slice(-512),model,latest,at,plan,phase,problem,consecutive,requests:[...opened.values()]};
 }
 
 function workerEvent(text,mtime){
@@ -146,6 +157,8 @@ export function enrich(root,run,reg){
   const index=lead?read(lead,4*1024*1024,sessionEvents):null;
   run.lead={pid:holder?.pid||null,open:!!holder,model:index?.model||'',latest:index?.latest||'',at:index?.at||'',pids:reg.processes.get(sid)||[]};
   if(index?.plan)run.lead.plan=index.plan;
+  if(holder&&index?.phase&&Date.now()-Math.max(timestamp(index.phase.at),timestamp(index.at))<900000)run.lead.phase=index.phase.label;
+  if(holder&&index?.problem)run.lead.problem={kind:index.problem,count:index.consecutive};
   Object.defineProperty(run.lead,'requests',{value:holder?index?.requests||[]:[],enumerable:false});
   const byTask=new Map();
   const byChild=new Map();
