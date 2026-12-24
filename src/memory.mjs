@@ -453,7 +453,7 @@ function doctor() {
   const db=new DatabaseSync(':memory:');
   try { db.exec('CREATE VIRTUAL TABLE test USING fts5(text)'); console.log('FTS5: available'); } finally { db.close(); }
   for (const cmd of ['git','supermemory-server','ollama']) {
-    const available = spawnSync('which',[cmd],{encoding:'utf8'}).status===0;
+    const available = spawnSync(process.platform==='win32'?'where.exe':'which',[cmd],{encoding:'utf8'}).status===0;
     console.log(cmd+': '+(available?'available':'not on PATH'));
   }
   console.log('Local endpoint: '+endpoint());

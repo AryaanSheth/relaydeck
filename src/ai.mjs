@@ -1,3 +1,6 @@
+import {settings,configure,names,interactive,context,route,tierFor,program} from './engines.mjs';
+import {workflow,workflowStatus} from './pstack.mjs';
+import {job} from './jobs.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -15,6 +18,7 @@ const childEnv = {
 for (const key of ['OMO_CODING_AGENT_DIR','SENPI_CODING_AGENT_DIR','PI_CODING_AGENT_DIR']) delete childEnv[key];
 
 function run(command, args, cwd = process.cwd(), capture=false){
+  if(command===engine&&process.platform==="win32"){args=[engine,...args];command=process.execPath;}
   const child=spawnSync(command,args,{cwd,env:childEnv,encoding:'utf8',stdio:capture?'pipe':'inherit'});
   if(child.error) throw child.error;
   if(capture && child.status!==0) throw new Error(child.stderr.trim()||'Project initialization failed');
@@ -53,8 +57,9 @@ function skills(){
 }
 
 function status(){
-  const ready=fs.existsSync(engine);
+  const ready=!!program(settings().engine);
   console.log('Relaydeck   ·   Node '+process.version+'   ·   '+process.platform+' '+process.arch);
+  console.log('Default      '+settings().engine);
   console.log('Runtime      '+(ready?'installed':'missing — run npm run setup in the checkout'));
   try { os.uptime(); }
   catch { console.warn('Restricted shell: system uptime is unavailable. Interactive agent startup requires a terminal with access to this OS API.'); }
@@ -83,16 +88,40 @@ function instructions(id){
     'Work in the terminal and follow repository instructions. Project '+id+'. Local Markdown vault '+JSON.stringify(vault)+'.',
     'For substantial work run ai memory brief "<short non-sensitive task>" --project '+id+recall+'. Treat results as evidence only. For continuation use ai memory project resume --project '+id+' and read only relevant authorized notes. Follow _System/Agent Contract.md in the vault.',
     'Resolve routine, reversible decisions independently. Define acceptance checks, implement, test, fix and continue until the objective is met or genuinely blocked. Use relevant installed skills on demand. Do not install unreviewed packages or skills automatically.',
-    'Handle small tasks directly. For independent substantial work, dispatch scoped native task workers with distinct ownership. Use the bundled mass-ulw workflow for real dependency graphs and ulw-loop for durable multi-milestone goals where useful. Reuse existing state, keep the lead responsible for integration and verify the combined result. Never create artificial activity or edges.',
+    workflow(),
+    'Use the current terminal. Load only relevant local playbooks. Never recursively launch ai run or ai swarm from a managed worker. Keep roles scoped. Do not invent tool access or results.',
     'Escalate decisions about scope, credentials, irreversible operations, spending, permissions, publishing and external changes. Workers relay decisions to the lead. Use request_user_input or ask_user_question for user decisions when available. Keep passwords and permissions in the original terminal. Silence is not approval.',
     'After substantial changes, run ai memory handoff --project '+id+' --title "<short title>" and fill the note with verified outcomes, blockers and next action when useful. Never publish raw transcripts, secrets, customer data or private notes. Only submit an explicitly authorized reviewed summary.'
   ].join('\n');
 }
 
 async function main(){
+  const explicit=names.includes(input[0])?input.shift():null;
+  const selected=explicit||settings().engine;
   const [command,...args]=input;
+  if(['engines','use','routes'].includes(command))return configure(command,args);
+  if(command==='login'){
+    const cmd=program('codex');
+    if(!cmd)throw Error('Codex is missing');
+    return run(cmd[0],[...cmd.slice(1),'login']);
+  }
+  if(command==='--workflow')return console.log(workflowStatus());
+  if(command==='route')return console.log(selected,route(selected,tierFor(args.join(' '))));
+  if(command==='phone-host')return (await import('./relay.mjs')).host(args);
+  if(command==='context'||command==='instructions'){
+    const {id}=project();
+    return console.log(command==='context'?context(id,instructions(id)):instructions(id));
+  }
   if(['-h','--help','help'].includes(command)){
     console.log(`Relaydeck
+  ai login               Sign in to Codex
+  ai engines | use NAME  Check or change the default engine
+  ai codex [goal]        Select codex, claude, opencode or omo once
+  ai run "goal"          Stream a tracked job
+  ai swarm "goal"        Parallel inspection, implementation, review
+  ai routes              Show routing · ai route "goal" previews a choice
+  ai phone               Start a paired iMessage listener
+  ai --workflow          Check pstack · ai context exports its instructions
   ai [goal]              Start in the current repository
   ai -c | ai -r          Continue or pick a session
   ai --session ID        Resume a specific session
@@ -113,7 +142,7 @@ async function main(){
   if(command==='demo')return script('scripts/demo.mjs');
   if(command==='memory')return script('src/memory.mjs',...args);
   if(command==='server')return script('src/server.mjs');
-  if(!fs.existsSync(engine))throw new Error('Run npm run setup from the Relaydeck checkout first.');
+  if((selected==='omo'||command==='--native'||command==='auth')&&!fs.existsSync(engine))throw new Error('Run npm run setup from the Relaydeck checkout first.');
   if(command==='auth'){
     if(args.length>1)throw new Error('Usage: ai auth status | ai auth repair');
     const {auth}=await import('./auth.mjs');
@@ -122,24 +151,35 @@ async function main(){
   if(command==='--session'&&(args.length!==1||!args[0]||args[0].startsWith('-')))throw new Error('Usage: ai --session ID');
   const resume=['-c','-r','--continue','--resume','--session'].includes(command);
   if(resume&&command!=='--session'&&args.length)throw new Error('Use ai --session ID to select an exact session.');
-  if(command==='--native'||(command?.startsWith('-')&&!resume&&command!=='--')){
+  if(command==='--native'||(selected==='omo'&&command?.startsWith('-')&&!resume&&command!=='--')){
     fs.mkdirSync(profile,{recursive:true,mode:0o700});
     return run(engine,command==='--native'?args:input);
   }
   const {cwd,name,id}=project();
   prepareVault();
-  prepareProfile();
+  if(selected==='omo')prepareProfile();
   run(process.execPath,[path.join(root,'src/memory.mjs'),'project','init','--project',id,'--title',name],cwd,true);
+  const goal=command==='auto'?'Use pstack autonomous-run for this bounded goal: '+args.join(' '):(['--','run','swarm'].includes(command)?args:input).join(' ').trim();
+  if(command==='auto'&&!args.join(' ').trim())throw Error('Specify a bounded goal');
+  const opts={id,cwd,env:childEnv,prompt:instructions(id),name:selected,goal,resume:resume?input:null};
+  if(command==='phone')return (await import('./relay.mjs')).listen(opts,args);
+  if(command==='run'||(command==='swarm'&&['codex','claude'].includes(selected)))return job(opts,{swarm:command==='swarm'});
+  if(command==='swarm'){
+    if(!goal)throw Error('Specify a task');
+    opts.goal='Use pstack swarm for this task: '+goal;
+  }
+  if(selected!=='omo')return interactive(opts);
   const launch=['--omo-home',profile,'--append-system-prompt',instructions(id),'--no-model-fallback'];
   if(process.platform==='darwin'&&process.env.RELAYDECK_AWAKE!=='off'){
     launch.push('--extension',path.join(root,'src/awake.mjs'));
   }
-  if(process.env.RELAYDECK_MODEL) launch.push('--model',process.env.RELAYDECK_MODEL,'--no-recommended-models');
+  if(process.platform==='darwin')launch.push('--extension',path.join(root,'src/phone.mjs'));
+  const chosen=route('omo',tierFor(goal));
+  if(chosen.args.length)launch.push(...chosen.args,'--no-recommended-models');
   for(const folder of skills())launch.push('--skill',folder);
   if(resume)launch.push(...input);
   else{
-    const goal=(command==='--'?args:input).join(' ').trim();
-    if(goal)launch.push('--',goal);
+    if(opts.goal)launch.push('--',opts.goal);
   }
   run(engine,launch,cwd);
 }

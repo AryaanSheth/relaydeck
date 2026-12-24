@@ -9,7 +9,7 @@ export const vault = path.resolve(process.env.RELAYDECK_VAULT || path.join(home,
 export const profile = path.join(home, 'runtime');
 export const memory = path.resolve(process.env.RELAYDECK_MEMORY_DIR || path.join(home, 'supermemory'));
 export const tools = path.join(root, 'extras', 'tools');
-export const engine = path.join(root, 'node_modules', '.bin', 'omo');
+export const engine = path.join(root, 'node_modules', ...(process.platform==='win32'?['omo-ai','bin','omo.js']:['.bin','omo']));
 
 export function prepareVault() {
   fs.mkdirSync(vault, {recursive:true, mode:0o700});

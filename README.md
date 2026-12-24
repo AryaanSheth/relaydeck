@@ -6,6 +6,10 @@ Start `ai` in a repository and describe the outcome. In another split, `ai graph
 
 ![Terminal demo showing an agent delegating search and export work, a nested CSV task, and two verification workers](docs/terminal.svg)
 
+## Windows 11 and portable engines
+
+See the [Windows and multi-engine guide](docs/windows.md) for PowerShell installation, model routing, tracked jobs and paired iMessage prompting. The launcher uses [pstack](src/pstack/THIRD_PARTY.md) across Codex, Claude Code, OpenCode and OMO. Interactive sessions expose different levels of activity. Use `ai run` or `ai swarm` for tracked work. The original OMO setup follows.
+
 ## Try the graph in 30 seconds
 
 With Git and Node.js 24 or later, run the following in a terminal. The demo uses fictional data and the real renderer. It needs no package install, credentials or model calls.
