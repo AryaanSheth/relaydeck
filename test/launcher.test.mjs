@@ -62,13 +62,14 @@ test('a clean launch creates one isolated project per Git root and preserves pri
   assert.equal(launch.args.includes('--extension'),process.platform==='darwin');
   if(process.platform==='darwin')assert.equal(path.basename(launch.args[launch.args.indexOf('--extension')+1]),'awake.mjs');
   const disabled=call([],{env:{...env,RELAYDECK_AWAKE:'off'}});
-  assert.ok(!disabled.args.includes('--extension'));
+  assert.ok(!disabled.args.some(x=>x.endsWith('awake.mjs')));
+  assert.equal(disabled.args.some(x=>x.endsWith('phone.mjs')),process.platform==='darwin');
   assert.equal(fs.realpathSync(launch.cwd),fs.realpathSync(repo));
   assert.equal(launch.home,path.join(home,'runtime'));
   assert.equal(launch.existing,undefined);
   assert.deepEqual(launch.args.slice(-2),['--','add search']);
   const prompt=launch.args[launch.args.indexOf('--append-system-prompt')+1];
-  assert.match(prompt,/mass-ulw/);
+  assert.match(prompt,/PRIMARY WORKFLOW/);
   assert.match(prompt,/request_user_input/);
   assert.doesNotMatch(prompt,/--recall/);
   assert.ok(!launch.args.includes('--model'));

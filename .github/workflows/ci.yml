@@ -22,3 +22,19 @@ jobs:
       - run: npm test
       - run: ./bin/ai --version
       - run: ./bin/ai graph --once
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - shell: pwsh
+        run: |
+          ./Install.ps1
+          ./bin/ai.cmd --workflow
+          ./bin/ai.cmd graph --once
+          node --test test/portable.test.mjs

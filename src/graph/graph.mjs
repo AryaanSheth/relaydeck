@@ -1,3 +1,4 @@
+import {tracked} from '../tracker.mjs';
 import readline from 'node:readline';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -88,7 +89,7 @@ function drawCard(c,r,node,inbound,outbound){
   const end=terminalTime(node);
   write(c,r.x+2,r.y+2,stateLabel(node.state)+(node.ownerMissing?' · owner gone':end?' · '+end:''),color,textWidth);
   write(c,r.x+2,r.y+3,[node.category,node.model?.split('/').at(-1)].filter(Boolean).join(' · ')||'worker','muted',textWidth);
-  const stats=[node.tokens!==null?format.format(node.tokens)+' tok':'',node.attempt>1?'retry '+(node.attempt-1):''].filter(Boolean).join(' · ');
+  const stats=[node.pids?.[0]?'#'+node.pids[0]:'',node.tool,node.tokens!==null?format.format(node.tokens)+' tok':'',node.attempt>1?'retry '+(node.attempt-1):''].filter(Boolean).join(' · ');
   if(stats)write(c,r.x+2,r.y+4,stats,'muted',textWidth);
 }
 function terminalTime(node){return node.state==='running'||node.completedAt?elapsed(node):'';}
@@ -252,7 +253,7 @@ function main(){
     refreshing=true;
     try{
       const data=snapshot(undefined,project);
-      const next=choose(data.runs,project);
+      const next=choose([...tracked(),...data.runs],project);
       const leads=new Map();
       for(const r of next)if(r.lead?.open)leads.set(r.sessionId,{requests:r.lead.requests||[],project:r.project});
       const controls=leads.size?await pollTerminals(profile,leads):new Map();

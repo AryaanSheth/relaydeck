@@ -1,4 +1,3 @@
-import {AuthStorage} from '../node_modules/@code-yeongyu/senpi/dist/bundle/index.js';
 import {isDeepStrictEqual} from 'node:util';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,6 +11,7 @@ async function select(c){
   if(matches.some(v=>!v.email||!v.subject||!v.issuer))return;
   const best=matches.sort((a,b)=>b.expires-a.expires)[0];
   if(!best)return;
+  const {AuthStorage}=await import('../node_modules/@code-yeongyu/senpi/dist/bundle/index.js');
   const projected=await AuthStorage.inMemory({[provider]:c}).readSlot(provider,best.name);
   if(!projected||['access','refresh','expires','subject','issuer','clientId','idToken','refreshContinuity','email'].some(k=>projected[k]!==best[k])||projected.loginId!==c.loginId)return;
   const next={...projected,accounts:slots};
@@ -45,6 +45,7 @@ export async function auth(profile,mode){
       console.log('The default ChatGPT login expired. Another saved login for the same identity has a current access token. Run ai auth repair.');
       return;
     }
+    const {AuthStorage}=await import('../node_modules/@code-yeongyu/senpi/dist/bundle/index.js');
     const store=AuthStorage.create(file);
     let changed=false;
     await store.modify(provider,async c=>{
